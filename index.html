@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>AJAIB4D – Harta Karun</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;font-family:Arial,sans-serif;background:radial-gradient(circle at center,#020617,#000);color:white;overflow:hidden}
+
+#header{position:fixed;top:0;left:0;right:0;height:44px;background:linear-gradient(90deg,#0ea5e9,#38bdf8,#0ea5e9);display:flex;align-items:center;overflow:hidden;z-index:100}
+#ticker{white-space:nowrap;padding-left:100%;font-weight:bold;color:#020617;animation:scroll 16s linear infinite}
+@keyframes scroll{from{transform:translateX(0)}to{transform:translateX(-100%)}}
+
+.star-layer{position:fixed;inset:0;pointer-events:none;z-index:5}
+.star{position:absolute;border-radius:50%;background:rgba(224,242,254,.95);box-shadow:0 0 14px rgba(160,220,255,1);animation:starFall linear forwards}
+@keyframes starFall{from{transform:translateY(-10px);opacity:1}to{transform:translateY(110vh);opacity:0}}
+
+#app{position:absolute;inset:44px 0 0 0}
+.stage{position:absolute;inset:0;display:none;align-items:center;justify-content:center}
+.stage.active{display:flex}
+
+.card{background:linear-gradient(180deg,#0ea5e9,#020617);border-radius:24px;padding:32px;text-align:center;min-width:280px;box-shadow:0 0 40px rgba(56,189,248,.9)}
+.logo{font-size:32px;font-weight:bold;color:#fde047}
+.subtitle{color:#bae6fd}
+.btn-main{margin-top:18px;width:100%;padding:12px;border:none;border-radius:14px;background:#38bdf8;color:#020617;font-weight:bold;cursor:pointer}
+.card input{width:100%;padding:12px;border-radius:10px;border:1px solid #7dd3fc;background:#020617;color:white;margin-top:14px}
+.error{color:#f87171;font-size:12px}
+
+#stage3{background:#1e3a8a}
+#board{position:absolute;inset:0}
+#field{position:absolute;inset:0;transition:.25s}
+#field.blurred{filter:blur(6px)}
+
+#title{position:absolute;top:8px;width:100%;text-align:center;font-size:44px;font-weight:bold;color:#fde047;letter-spacing:2px;z-index:30}
+#title.explode{animation:boom .6s ease-out forwards}
+@keyframes boom{0%{transform:scale(.2);filter:blur(10px)}60%{transform:scale(1.2);filter:blur(0)}100%{transform:scale(1)}}
+#title.wave{animation:wave 2s ease-in-out infinite}
+@keyframes wave{0%{letter-spacing:2px}50%{letter-spacing:10px}100%{letter-spacing:2px}}
+
+.peg{position:absolute;width:12px;height:12px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#fff,#bfe6ff);box-shadow:0 0 10px rgba(255,255,255,.9)}
+.ball{position:absolute;width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#e8f4ff,#9fc6ff);box-shadow:0 0 8px rgba(200,230,255,.8);display:none;z-index:25}
+
+.bins{position:absolute;bottom:0;width:100%;height:120px;display:grid;grid-template-columns:repeat(5,1fr);z-index:10}
+.bin{position:relative;display:flex;justify-content:center;align-items:center;color:#7dd3fc;font-weight:bold;background:linear-gradient(180deg,#1e40af,#020617);border-left:1px solid rgba(148,163,184,.3);box-shadow:inset 0 6px 12px rgba(255,255,255,.15),inset 0 -6px 12px rgba(0,0,0,.6),0 -4px 10px rgba(0,0,0,.6)}
+.bin::after{content:"";position:absolute;inset:0;border-top:2px solid rgba(255,255,255,.35)}
+
+#btn{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:260px;height:96px;border:none;border-radius:20px;background:linear-gradient(180deg,#38bdf8,#0ea5e9);color:#020617;font-size:24px;font-weight:bold;box-shadow:0 0 28px rgba(56,189,248,.9);animation:pulse 1.2s infinite;z-index:40}
+@keyframes pulse{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.08)}}
+
+#winModal{position:fixed;inset:0;background:rgba(0,10,20,.85);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:.4s;z-index:200}
+#winBox{background:linear-gradient(180deg,#0ea5e9,#020617);border-radius:24px;padding:32px 24px;text-align:center;min-width:260px;box-shadow:0 0 40px rgba(56,189,248,.9);transform:scale(.7);transition:.4s}
+#winPrize{margin-top:12px;font-size:38px;font-weight:bold;color:#e0f2fe;text-shadow:0 0 12px #38bdf8,0 0 24px #0ea5e9} </style>
+
+</head>
+<body>
+<div id="header"><div id="ticker">memuat hadiah...</div></div>
+<div class="star-layer" id="starLayer"></div>
+
+<div id="app">
+  <div id="stage1" class="stage active"><div class="card"><div class="logo">AJAIB4D</div><div class="subtitle">HARTA KARUN</div><button id="toUser" class="btn-main">SPIN DISINI</button></div></div>
+  <div id="stage2" class="stage"><div class="card"><div class="logo" style="font-size:20px">Masukkan User ID Mu</div><input id="userInput" placeholder="Contoh: user_123"><button id="saveUser" class="btn-main">Lanjutkan</button><div id="userError" class="error"></div></div></div>
+  <div id="stage3" class="stage">
+    <div id="board">
+      <div id="field"></div>
+      <div id="title">AJAIB4D</div>
+      <button id="btn">JATUHKAN<br>BOLA</button>
+      <div class="bins"><div class="bin">111K</div><div class="bin">222K</div><div class="bin">333K</div><div class="bin">444K</div><div class="bin">555K</div></div>
+    </div>
+  </div>
+</div>
+
+<div id="winModal"><div id="winBox"><div style="color:#7dd3fc">❄️ Selamat!</div><div style="margin-top:6px;font-size:14px;color:#bae6fd;">Kamu mendapatkan hadiah</div><div id="winPrize">Rp 0</div><button id="backBtn" class="btn-main">Kembali</button></div></div>
+
+<script>
+const starLayer=document.getElementById('starLayer');
+setInterval(()=>{for(let i=0;i<10;i++){const s=document.createElement('div');s.className='star';const z=4+Math.random()*6;s.style.width=z+'px';s.style.height=z+'px';s.style.left=Math.random()*100+'vw';s.style.animationDuration=(2+Math.random()*3)+'s';starLayer.appendChild(s);setTimeout(()=>s.remove(),7000)}},180);
+
+const prizes=["Rp 100.000","Rp 200.000","Rp 300.000","Rp 400.000","Rp 500.000"];
+function rndUser(){return 'user_'+Math.floor(1000+Math.random()*9000)}
+function setTicker(){document.getElementById('ticker').textContent=[1,2,3].map(()=>`${rndUser()} memenangkan ${prizes[Math.floor(Math.random()*5)]}`).join(' • ')}
+setTicker();setInterval(setTicker,8000);
+
+const stage1=document.getElementById('stage1');
+const stage2=document.getElementById('stage2');
+const stage3=document.getElementById('stage3');
+const board=document.getElementById('board');
+const field=document.getElementById('field');
+const title=document.getElementById('title');
+const toUser=document.getElementById('toUser');
+const saveUser=document.getElementById('saveUser');
+const userInput=document.getElementById('userInput');
+const userError=document.getElementById('userError');
+const btn=document.getElementById('btn');
+const winModal=document.getElementById('winModal');
+const winBox=document.getElementById('winBox');
+const winPrize=document.getElementById('winPrize');
+const backBtn=document.getElementById('backBtn');
+
+toUser.onclick=()=>{stage1.classList.remove('active');stage2.classList.add('active')}
+saveUser.onclick=()=>{const v=userInput.value.trim();const key=v.toLowerCase();if(v.length<6){userError.textContent='User ID minimal 6 karakter!';return}const used=JSON.parse(localStorage.getItem('USED_IDS')||'[]');if(used.includes(key)){userError.textContent='User ID ini sudah digunakan!';return}used.push(key);localStorage.setItem('USED_IDS',JSON.stringify(used));stage2.classList.remove('active');stage3.classList.add('active');field.classList.add('blurred')}
+
+const pegs=[];
+function generatePegs(){const w=window.innerWidth,h=window.innerHeight;const gapX=48,gapY=48;for(let y=120,row=0;y<h-160;y+=gapY,row++){for(let x=40;x<w-40;x+=gapX){const p=document.createElement('div');p.className='peg';const ox=row%2?gapX/2:0;p.style.left=(x+ox)+'px';p.style.top=y+'px';field.appendChild(p);pegs.push({x:x+ox,y})}}}
+generatePegs();
+
+const ball=document.createElement('div');ball.className='ball';board.appendChild(ball);
+let dropped=false;let x=window.innerWidth/2,y=90,vx=2,vy=0,dir=1;
+function idle(){if(dropped)return;x+=dir*2.4;if(x>window.innerWidth-80)dir=-1;if(x<80)dir=1;ball.style.display='block';ball.style.left=x+'px';ball.style.top=y+'px';requestAnimationFrame(idle)}idle();
+
+btn.onclick=()=>{
+  if(dropped) return; dropped=true;
+  field.classList.remove('blurred');
+  btn.style.opacity=0; btn.style.pointerEvents='none';
+  title.classList.add('explode');
+  setTimeout(()=>{ title.classList.add('wave'); },600);
+  vx=(Math.random()-.5)*3;
+  (function loop(){
+    vy+=0.35; x+=vx; y+=vy;
+    pegs.forEach(p=>{const dx=x-p.x, dy=y-p.y; const dist=Math.hypot(dx,dy); if(dist < 20){ vx+=dx*0.05; vy=-Math.abs(vy)*0.65; }});
+    if(x<16||x>window.innerWidth-16) vx*=-1;
+    ball.style.left=x+'px'; ball.style.top=y+'px';
+    if(y < window.innerHeight-140){ requestAnimationFrame(loop); }
+    else{ const idx=Math.max(0,Math.min(4,Math.floor(x/(window.innerWidth/5)))); winPrize.textContent=prizes[idx]; setTimeout(()=>{winModal.style.opacity=1;winModal.style.pointerEvents='auto';winBox.style.transform='scale(1)'},300); }
+  })();
+};
+
+backBtn.onclick=()=>location.reload();
+</script>
+
+</body>
+
+</html>
